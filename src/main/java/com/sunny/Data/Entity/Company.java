@@ -28,8 +28,10 @@ public class Company {
     @Column(nullable = false)
     public final String email;
 
+    // Not final: needs a setter so the BCrypt migration (and, later,
+    // password-change) can update it in place.
     @Column(nullable = false)
-    public final String password;
+    public String password;
 
     @OneToMany(mappedBy = "company", fetch = FetchType.LAZY)
     private Set<Coupon> coupons;

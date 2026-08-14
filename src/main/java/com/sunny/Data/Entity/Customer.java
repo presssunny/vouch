@@ -32,8 +32,10 @@ public class Customer {
     @Column(nullable = false)
     private final String email;
 
+    // Not final: needs a setter so the BCrypt migration (and, later,
+    // password-change) can update it in place.
     @Column(nullable = false)
-    private final String password;
+    private String password;
 
     // Inverse side of the mapping owned by Coupon.customers (see Coupon.java).
     // Previously this side declared its own @JoinTable over the same

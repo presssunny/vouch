@@ -10,7 +10,7 @@ import java.util.UUID;
 @Repository
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
     Optional<Customer> findByUuid(UUID customerUuid);
-    Optional<Customer> findByEmailAndPassword(String email, String password);
+    Optional<Customer> findByEmail(String email);
 
 
 }
