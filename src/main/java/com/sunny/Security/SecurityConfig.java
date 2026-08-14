@@ -23,6 +23,8 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_PATHS = {
             "/api/auth/login",
+            "/api/companies/register",
+            "/api/customers/register",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html"

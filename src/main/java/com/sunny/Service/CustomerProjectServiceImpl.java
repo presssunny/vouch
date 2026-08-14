@@ -8,10 +8,14 @@ import com.sunny.Data.Repository.CustomerRepository;
 import com.sunny.Data.Repository.PurchaseRepository;
 import com.sunny.Mapper.ProjectMapper;
 import com.sunny.Service.Ex.CustomerException.*;
+import com.sunny.Service.Ex.RegistrationException.EmailAlreadyInUseException;
 import com.sunny.WebAPI.Dto.CouponDto;
+import com.sunny.WebAPI.Dto.CustomerDto;
+import com.sunny.WebAPI.Dto.RegisterCustomerRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -29,6 +33,7 @@ CustomerProjectServiceImpl implements CustomerProjectService {
     private final CouponRepository couponRepository;
     private final PurchaseRepository purchaseRepository;
     private final ProjectMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public Set<CouponDto> getPurchasedCoupon(UUID customerUuid) {
@@ -152,5 +157,24 @@ CustomerProjectServiceImpl implements CustomerProjectService {
 
         return Optional.of(mapper.mapToDto(coupon));
 
+    }
+
+    @Override
+    @Transactional
+    public CustomerDto register(RegisterCustomerRequest request) {
+        if (customerRepository.findByEmail(request.email()).isPresent()) {
+            throw new EmailAlreadyInUseException("A customer with this email is already registered.");
+        }
+
+        Customer customer = Customer.builder()
+                .uuid(UUID.randomUUID())
+                .firstName(request.firstName())
+                .lastName(request.lastName())
+                .email(request.email())
+                .password(passwordEncoder.encode(request.password()))
+                .build();
+        customerRepository.save(customer);
+
+        return mapper.mapToDto(customer);
     }
 }

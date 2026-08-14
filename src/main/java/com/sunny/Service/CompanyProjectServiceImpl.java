@@ -7,9 +7,13 @@ import com.sunny.Data.Repository.CompanyRepository;
 import com.sunny.Data.Repository.CouponRepository;
 import com.sunny.Mapper.ProjectMapper;
 import com.sunny.Service.Ex.CompanyException.*;
+import com.sunny.Service.Ex.RegistrationException.EmailAlreadyInUseException;
+import com.sunny.WebAPI.Dto.CompanyDto;
 import com.sunny.WebAPI.Dto.CouponDto;
+import com.sunny.WebAPI.Dto.RegisterCompanyRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -23,6 +27,7 @@ public class CompanyProjectServiceImpl implements CompanyProjectService {
     private final CompanyRepository companyRepository;
     private final CouponRepository couponRepository;
     private final ProjectMapper mapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public CouponDto createCoupon(UUID uuid, CouponDto couponDto) {
@@ -95,5 +100,23 @@ public class CompanyProjectServiceImpl implements CompanyProjectService {
         return company.getCoupons().stream()
                 .map(mapper::mapToDto)
                 .collect(Collectors.toSet());
+    }
+
+    @Override
+    @Transactional
+    public CompanyDto register(RegisterCompanyRequest request) {
+        if (companyRepository.findByEmail(request.email()).isPresent()) {
+            throw new EmailAlreadyInUseException("A company with this email is already registered.");
+        }
+
+        Company company = Company.builder()
+                .uuid(UUID.randomUUID())
+                .name(request.name())
+                .email(request.email())
+                .password(passwordEncoder.encode(request.password()))
+                .build();
+        companyRepository.save(company);
+
+        return mapper.mapToDto(company);
     }
 }
