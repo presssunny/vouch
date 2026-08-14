@@ -1,7 +1,6 @@
 package com.sunny.WebAPI.Controller.Advice;
 
 import com.sunny.Service.Ex.LoginException.InvalidLoginException;
-import com.sunny.WebAPI.Controller.LoginController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -9,7 +8,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
-@ControllerAdvice(basePackageClasses = LoginController.class)
+// No basePackageClasses - see CompanyAdvice for why.
+@ControllerAdvice
 @ResponseBody
 public class LoginAdvice {
 

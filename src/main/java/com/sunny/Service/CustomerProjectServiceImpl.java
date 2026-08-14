@@ -38,11 +38,11 @@ CustomerProjectServiceImpl implements CustomerProjectService {
             throw new NoSuchCustomerException("Sorry, there is not such customer in the system");
         }
 
+        // Empty is a valid, ordinary result (a customer with no purchases
+        // yet) - not an error. Returning 200 [] here (rather than throwing)
+        // is what lets a frontend render an empty state instead of having
+        // to treat "no purchases" as an HTTP failure.
         Set<Coupon> purchasedCoupons = couponRepository.findPurchasedCouponsByCustomer(customerUuid);
-
-        if (purchasedCoupons.isEmpty()) {
-            throw new NoPurchasedCouponsForThisCustomerException("Sorry, but the customer did not buy yet any coupons");
-        }
 
         return purchasedCoupons.stream()
                 .map(mapper::mapToDto)
@@ -58,14 +58,12 @@ CustomerProjectServiceImpl implements CustomerProjectService {
             throw new NoSuchCustomerException("Sorry, there is not such customer in the system");
         }
 
+        // Same as above: "bought every coupon in the system" is a valid,
+        // ordinary (if unlikely) result, not an error.
         Set<Coupon> purchasedCoupons = couponRepository.findPurchasedCouponsByCustomer(customerUuid);
 
         Set<Coupon> allCoupons =new HashSet<>(couponRepository.findAll());
         allCoupons.removeAll(purchasedCoupons);
-
-        if (allCoupons.isEmpty()) {
-            throw new TheCustomerBoughtAllCouponsException("Sorry, but the customer buy already all the coupons in the system");
-        }
 
         return allCoupons.stream()
                 .map(mapper::mapToDto)
