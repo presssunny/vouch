@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -32,7 +33,7 @@ public class LoginController {
             @ApiResponse(responseCode = "400", description = "Invalid login credentials or login type")
     })
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@RequestBody LoginCredentials credentials) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginCredentials credentials) {
         AuthenticatedPrincipal principal = loginService.authenticate(
                 credentials.email(), credentials.password(), credentials.type());
         String token = jwtService.generateToken(principal.uuid(), principal.role());

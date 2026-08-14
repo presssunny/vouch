@@ -6,11 +6,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -28,6 +31,7 @@ import java.util.UUID;
 @ResponseBody
 @RequestMapping("/api/companies/me")
 @RequiredArgsConstructor
+@Validated
 @Tag(name = "Company API", description = "Operation related to company service")
 public class CompanyController {
 
@@ -41,7 +45,7 @@ public class CompanyController {
             @ApiResponse(responseCode = "400", description = "Bad request")
     })
     public ResponseEntity<CouponDto> createCoupon(Authentication authentication,
-                                                   @RequestBody CouponDto couponDto) {
+                                                   @Valid @RequestBody CouponDto couponDto) {
 
         CouponDto createdCoupon = companyService.createCoupon(uuidOf(authentication), couponDto);
 
@@ -77,7 +81,7 @@ public class CompanyController {
     })
     public ResponseEntity<CouponDto> updateCouponQuantity(Authentication authentication,
                                                            @PathVariable UUID couponDtoUuid,
-                                                           @RequestParam int quantity) {
+                                                           @RequestParam @Min(0) int quantity) {
 
         CouponDto updatedCoupon = companyService.updateCouponQuantity(uuidOf(authentication),
                 couponDtoUuid,

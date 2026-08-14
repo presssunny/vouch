@@ -1,4 +1,10 @@
 package com.sunny.LogIn;
 
-public record LoginCredentials(String email, String password, int type) {
+import jakarta.validation.constraints.NotBlank;
+
+public record LoginCredentials(
+        @NotBlank String email,
+        @NotBlank String password,
+        int type
+) {
 }
