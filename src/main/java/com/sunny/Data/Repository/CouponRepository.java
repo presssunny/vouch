@@ -19,9 +19,21 @@ public interface CouponRepository extends JpaRepository<Coupon, Long> {
     @Query("select c from Coupon c join c.customers customer where customer.uuid = :customerUuid")
     Set<Coupon> findPurchasedCouponsByCustomer(@Param("customerUuid") UUID customerUuid);
 
+    // Bulk JPQL/HQL deletes bypass the persistence context entirely, so they
+    // never cascade and never clean up @ManyToMany join-table rows the way
+    // an entity-level repository.delete(...) does. Without this, deleting an
+    // expired Coupon that a Customer purchased would leave its
+    // customer_coupon rows behind and fail on the coupon table's foreign
+    // key - see Scheduled.deleteExpiredCoupons(), which calls this first.
+    @Transactional
+    @Modifying
+    @Query(value = "delete from customer_coupon where coupon_id in " +
+            "(select id from coupon where end_date < :currentDate)", nativeQuery = true)
+    void deletePurchaseLinksForExpiredCoupons(@Param("currentDate") LocalDate currentDate);
+
     @Transactional
     @Modifying
     @Query("delete from Coupon c where c.endDate < :currentDate")
-    void deleteExpiredCoupons( LocalDate currentDate);
+    void deleteExpiredCoupons(LocalDate currentDate);
 
 }

@@ -35,12 +35,13 @@ public class Customer {
     @Column(nullable = false)
     private final String password;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.PERSIST)
-    @JoinTable(
-            name = "customer_coupon",
-            joinColumns = @JoinColumn(name = "customer_id"),
-            inverseJoinColumns = @JoinColumn(name = "coupon_id")
-    )
+    // Inverse side of the mapping owned by Coupon.customers (see Coupon.java).
+    // Previously this side declared its own @JoinTable over the same
+    // physical customer_coupon table instead of mappedBy - Hibernate then
+    // treated the two sides as independent unidirectional associations, so
+    // clearing this collection never actually touched what Coupon.customers
+    // held, and vice versa.
+    @ManyToMany(mappedBy = "customers", fetch = FetchType.EAGER)
     private Set<Coupon> PurchasedCoupons;
     @Version
     private Long version;

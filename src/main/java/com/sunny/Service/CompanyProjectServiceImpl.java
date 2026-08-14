@@ -49,6 +49,7 @@ public class CompanyProjectServiceImpl implements CompanyProjectService {
     }
 
     @Override
+    @Transactional
     public void deleteCoupon(UUID uuid, UUID couponDtoUuid) {
         Company company = companyRepository.findByUuid(uuid)
                 .orElseThrow(() -> new NoSuchCompanyException("Sorry, there is no such company in the system."));
@@ -59,9 +60,15 @@ public class CompanyProjectServiceImpl implements CompanyProjectService {
         if (!coupon.getCompany().getId().equals(company.getId())) {
             throw new CouponNotBelongToCompanyException("Coupon does not belong to the company.");
         }
+        // Coupon.customers is the owning side of the link table - clearing
+        // it here (rather than the inverse Customer.PurchasedCoupons side)
+        // is what actually removes the customer_coupon rows. It does NOT
+        // touch the Customer entities themselves, since the relationship no
+        // longer cascades REMOVE.
         for (Customer customer : coupon.getCustomers()) {
             customer.getPurchasedCoupons().remove(coupon);
         }
+        coupon.getCustomers().clear();
         couponRepository.delete(coupon);
     }
 

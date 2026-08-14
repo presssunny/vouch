@@ -51,7 +51,13 @@ public class Coupon {
     @ManyToOne(fetch = FetchType.LAZY)
     private Company company;
 
-    @ManyToMany(fetch = FetchType.EAGER,cascade = CascadeType.REMOVE)
+    // Owning side of the Coupon<->Customer link. No CascadeType.REMOVE here:
+    // on a @ManyToMany that cascades the *remove operation to the Customer
+    // entities themselves* (it would delete customer accounts when a Coupon
+    // is deleted), it does not just clean up the join table. Removing a
+    // Coupon still clears its own customer_coupon rows without it - see
+    // CompanyProjectServiceImpl.deleteCoupon().
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "customer_coupon",
             joinColumns = @JoinColumn(name = "coupon_id"),

@@ -33,7 +33,12 @@ public class Scheduled {
     @Transactional
     @org.springframework.scheduling.annotation.Scheduled(cron = "0 * * * * *")
     public void deleteExpiredCoupons() {
-                 couponRepository.deleteExpiredCoupons(LocalDate.now());
-        }
+        LocalDate today = LocalDate.now();
+        // Must run first: a bulk delete of Coupon rows would otherwise hit
+        // customer_coupon's foreign key for any expired coupon a customer
+        // had purchased. See CouponRepository for why.
+        couponRepository.deletePurchaseLinksForExpiredCoupons(today);
+        couponRepository.deleteExpiredCoupons(today);
+    }
 
 }

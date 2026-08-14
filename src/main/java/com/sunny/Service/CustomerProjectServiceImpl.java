@@ -110,8 +110,13 @@ CustomerProjectServiceImpl implements CustomerProjectService {
         Customer customer = customerOptional.get();
         Coupon coupon = couponOptional.get();
 
-        Set<Coupon> customerCoupons = customer.getPurchasedCoupons();
-        if (customerCoupons.contains(coupon)) {
+        // Coupon.customers is the owning side of the relationship (see
+        // Coupon.java) - only writes to that collection are persisted to the
+        // customer_coupon join table. Customer.PurchasedCoupons is the
+        // mappedBy/inverse side: mutating only that one is silently ignored
+        // by Hibernate, which used to leave purchases unpersisted.
+        Set<Customer> couponCustomers = coupon.getCustomers();
+        if (couponCustomers.contains(customer)) {
             throw new TheCustomerHasAlreadyPurchasedThisCouponBeforeException(
                     "Sorry but the customer already buy this coupon before");
         }
@@ -121,7 +126,8 @@ CustomerProjectServiceImpl implements CustomerProjectService {
         }
 
         coupon.setAmount(coupon.getAmount() - 1);
-        customerCoupons.add(coupon);
+        couponCustomers.add(customer);
+        customer.getPurchasedCoupons().add(coupon);
 
         customerRepository.save(customer);
         couponRepository.save(coupon);
