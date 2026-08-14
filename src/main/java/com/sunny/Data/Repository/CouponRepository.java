@@ -3,6 +3,7 @@ package com.sunny.Data.Repository;
 import com.sunny.Data.Entity.Coupon;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,7 +14,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 @Repository
-public interface CouponRepository extends JpaRepository<Coupon, Long> {
+public interface CouponRepository extends JpaRepository<Coupon, Long>, JpaSpecificationExecutor<Coupon> {
     Optional<Coupon> findByUuid(UUID couponUuid);
 
     @Query("select c from Coupon c join c.customers customer where customer.uuid = :customerUuid")

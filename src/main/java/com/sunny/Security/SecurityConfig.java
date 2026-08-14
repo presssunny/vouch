@@ -25,6 +25,8 @@ public class SecurityConfig {
             "/api/auth/login",
             "/api/companies/register",
             "/api/customers/register",
+            "/api/coupons",
+            "/api/coupons/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html"
