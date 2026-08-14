@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.UUID;
@@ -74,7 +75,7 @@ class CouponCascadeRegressionTest {
                 .endDate(endDate)
                 .amount(10)
                 .description("Test coupon")
-                .price(19.99)
+                .price(BigDecimal.valueOf(19.99))
                 .company(company)
                 .customers(new HashSet<>())
                 .build();

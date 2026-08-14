@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -41,7 +42,7 @@ public class CouponDto {
     private final String description;
     @Schema(description = "The price of the coupon",
             example = "150.99")
-    private final double price;
+    private final BigDecimal price;
     @Schema(description = "Image URL or path of the coupon",
             example = "https://example.com/coupon-image.jpg")
     private String image;

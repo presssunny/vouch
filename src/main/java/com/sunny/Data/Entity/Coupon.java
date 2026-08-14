@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.type.descriptor.jdbc.CharJdbcType;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
@@ -42,8 +43,12 @@ public class Coupon {
     @Column(nullable = false)
     private final String description;
 
-    @Column(nullable = false)
-    private final double price;
+    // BigDecimal, not double: money must not use binary floating point -
+    // double can't represent most decimal fractions exactly (e.g. 0.1 + 0.2
+    // != 0.3), which is exactly wrong for prices. precision/scale matches
+    // a typical DECIMAL(10,2) money column.
+    @Column(nullable = false, precision = 10, scale = 2)
+    private final BigDecimal price;
 
     private String image;
 

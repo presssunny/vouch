@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -66,7 +67,7 @@ class PurchaseHistoryTest {
                 .endDate(LocalDate.now().minusDays(1)) // already expired
                 .amount(5)
                 .description("Test coupon")
-                .price(29.90)
+                .price(BigDecimal.valueOf(29.90))
                 .company(company)
                 .customers(new HashSet<>())
                 .build());
@@ -76,7 +77,7 @@ class PurchaseHistoryTest {
         List<Purchase> beforeCron = purchaseRepository.findByCustomer_UuidOrderByPurchasedAtDesc(customer.getUuid());
         assertThat(beforeCron).hasSize(1);
         assertThat(beforeCron.get(0).getCouponTitle()).isEqualTo("50% Off");
-        assertThat(beforeCron.get(0).getPricePaid()).isEqualTo(29.90);
+        assertThat(beforeCron.get(0).getPricePaid()).isEqualByComparingTo(BigDecimal.valueOf(29.90));
 
         // Simulate what Scheduled.deleteExpiredCoupons() does every minute.
         couponRepository.deletePurchaseLinksForExpiredCoupons(LocalDate.now());

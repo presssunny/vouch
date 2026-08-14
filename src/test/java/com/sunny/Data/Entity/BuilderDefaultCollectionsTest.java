@@ -2,6 +2,7 @@ package com.sunny.Data.Entity;
 
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -39,7 +40,7 @@ class BuilderDefaultCollectionsTest {
                 .endDate(LocalDate.now().plusMonths(1))
                 .amount(5)
                 .description("x")
-                .price(9.99)
+                .price(BigDecimal.valueOf(9.99))
                 .build();
 
         assertThat(coupon.getCustomers()).isNotNull().isEmpty();
