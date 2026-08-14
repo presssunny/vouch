@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.type.descriptor.jdbc.CharJdbcType;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -44,7 +45,8 @@ public class Customer {
     // clearing this collection never actually touched what Coupon.customers
     // held, and vice versa.
     @ManyToMany(mappedBy = "customers", fetch = FetchType.EAGER)
-    private Set<Coupon> PurchasedCoupons;
+    @Builder.Default
+    private Set<Coupon> PurchasedCoupons = new HashSet<>();
     @Version
     private Long version;
 }

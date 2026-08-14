@@ -4,6 +4,7 @@ import lombok.*;
 import org.hibernate.annotations.JdbcType;
 import org.hibernate.type.descriptor.jdbc.CharJdbcType;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -33,8 +34,13 @@ public class Company {
     @Column(nullable = false)
     public String password;
 
+    // @Builder.Default: without it, a Company built via the builder without
+    // explicitly calling .coupons(...) - e.g. registration - would get a
+    // null field instead of an empty collection, and NPE the first time
+    // anything reads it (see Coupon Backend Audit, s.10/12).
     @OneToMany(mappedBy = "company", fetch = FetchType.LAZY)
-    private Set<Coupon> coupons;
+    @Builder.Default
+    private Set<Coupon> coupons = new HashSet<>();
 
     @Version
     private Long version;
