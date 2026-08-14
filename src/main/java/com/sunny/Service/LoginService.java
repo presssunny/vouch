@@ -1,9 +1,8 @@
 package com.sunny.Service;
 
-import com.sunny.LogIn.ClientSession;
+import com.sunny.LogIn.AuthenticatedPrincipal;
 
 public interface LoginService {
 
-    ClientSession createSession(String email, String password, int type);
-
-    String generateToken();}
+    AuthenticatedPrincipal authenticate(String email, String password, int type);
+}

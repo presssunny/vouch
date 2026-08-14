@@ -15,6 +15,10 @@
     <description>CouponProjectSunnySpringBoot3</description>
     <properties>
         <java.version>17</java.version>
+        <!-- Not managed by spring-boot-starter-parent 3.1.1's BOM - pinned
+             explicitly. 0.12.x's API (Jwts.parser().verifyWith(...)) is not
+             compatible with 0.11.x (Jwts.parserBuilder().setSigningKey(...)). -->
+        <jjwt.version>0.12.6</jjwt.version>
     </properties>
     <dependencies>
         <dependency>
@@ -37,13 +41,26 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- Just the encoder (BCryptPasswordEncoder etc.) - not the full
-             spring-boot-starter-security, so it doesn't pull in Spring
-             Security's auto-configured filter chain yet. That comes with
-             the JWT migration. -->
         <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-crypto</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>${jjwt.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>${jjwt.version}</version>
+            <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

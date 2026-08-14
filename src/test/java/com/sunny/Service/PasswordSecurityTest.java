@@ -5,7 +5,8 @@ import com.sunny.Data.Entity.Company;
 import com.sunny.Data.Entity.Customer;
 import com.sunny.Data.Repository.CompanyRepository;
 import com.sunny.Data.Repository.CustomerRepository;
-import com.sunny.LogIn.ClientSession;
+import com.sunny.LogIn.AuthenticatedPrincipal;
+import com.sunny.Security.Role;
 import com.sunny.Service.Ex.LoginException.InvalidLoginException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PasswordSecurityTest {
 
     private static final Pattern BCRYPT_PATTERN = Pattern.compile("^\\$2[aby]\\$.*");
-    private static final int TOKEN_EXPIRATION_MINUTES = 5;
 
     @Autowired
     private CompanyRepository companyRepository;
@@ -48,12 +48,13 @@ class PasswordSecurityTest {
         customerRepository.save(customer);
 
         LoginServiceImpl loginService = new LoginServiceImpl(
-                customerRepository, companyRepository, passwordEncoder, TOKEN_EXPIRATION_MINUTES);
+                customerRepository, companyRepository, passwordEncoder);
 
-        ClientSession session = loginService.createSession(customer.getEmail(), rawPassword, 0);
-        assertThat(session.getUuid()).isEqualTo(customer.getUuid());
+        AuthenticatedPrincipal principal = loginService.authenticate(customer.getEmail(), rawPassword, 0);
+        assertThat(principal.uuid()).isEqualTo(customer.getUuid());
+        assertThat(principal.role()).isEqualTo(Role.CUSTOMER);
 
-        assertThatThrownBy(() -> loginService.createSession(customer.getEmail(), "wrong-password", 0))
+        assertThatThrownBy(() -> loginService.authenticate(customer.getEmail(), "wrong-password", 0))
                 .isInstanceOf(InvalidLoginException.class);
     }
 

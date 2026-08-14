@@ -1,6 +1,5 @@
 package com.sunny.WebAPI.Controller;
 
-import com.sunny.LogIn.SessionManager;
 import com.sunny.Service.CompanyProjectService;
 import com.sunny.WebAPI.Dto.CouponDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -10,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -18,30 +18,32 @@ import java.net.URI;
 import java.util.Set;
 import java.util.UUID;
 
-;
-
+/**
+ * Identity comes from the JWT (see SecurityConfig: /api/companies/** is
+ * restricted to ROLE_COMPANY) rather than a {token} path segment - that
+ * both fixes the old token-in-the-URL leak (server/proxy logs, browser
+ * history, Referer headers) and removes the need to pass it on every call.
+ */
 @Controller
 @ResponseBody
-@RequestMapping("/api")
+@RequestMapping("/api/companies/me")
 @RequiredArgsConstructor
 @Tag(name = "Company API", description = "Operation related to company service")
-
 public class CompanyController {
 
     private final CompanyProjectService companyService;
-    private final SessionManager sessionManager;
 
-    @PostMapping("/company/create/{token}")
-    @Operation(summary = "Create a new coupon with company token")
+    @PostMapping("/coupons")
+    @Operation(summary = "Create a new coupon for the authenticated company")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Coupon created successfully"),
             @ApiResponse(responseCode = "404", description = "Company not found"),
             @ApiResponse(responseCode = "400", description = "Bad request")
     })
-    public ResponseEntity<CouponDto> createCoupon(@PathVariable String token,
-                                                  @RequestBody CouponDto couponDto) {
+    public ResponseEntity<CouponDto> createCoupon(Authentication authentication,
+                                                   @RequestBody CouponDto couponDto) {
 
-        CouponDto createdCoupon = companyService.createCoupon(sessionManager.handleCompanyToken(token), couponDto);
+        CouponDto createdCoupon = companyService.createCoupon(uuidOf(authentication), couponDto);
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
@@ -54,48 +56,49 @@ public class CompanyController {
                 .body(createdCoupon);
     }
 
-
-    @DeleteMapping("/company/delete/{token}/{couponDtoUuid}")
-    @Operation(summary = "Delete a coupon with company token and coupon UUID")
+    @DeleteMapping("/coupons/{couponDtoUuid}")
+    @Operation(summary = "Delete one of the authenticated company's coupons")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Coupon deleted successfully"),
             @ApiResponse(responseCode = "404", description = "Coupon not found")
     })
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCoupon(@PathVariable String token,
-                             @PathVariable UUID couponDtoUuid) {
-        companyService.deleteCoupon(sessionManager.handleCompanyToken(token), couponDtoUuid);
+    public void deleteCoupon(Authentication authentication,
+                              @PathVariable UUID couponDtoUuid) {
+        companyService.deleteCoupon(uuidOf(authentication), couponDtoUuid);
     }
 
-    @PutMapping("/company/update-amount/{token}/{couponDtoUuid}")
-    @Operation(summary = "Update the quantity of a coupon with company token and coupon UUID")
+    @PutMapping("/coupons/{couponDtoUuid}/amount")
+    @Operation(summary = "Update the remaining quantity of one of the authenticated company's coupons")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Coupon quantity updated successfully"),
             @ApiResponse(responseCode = "404", description = "Coupon not found"),
             @ApiResponse(responseCode = "400", description = "Bad request")
     })
-    public ResponseEntity<CouponDto> updateCouponQuantity(@PathVariable String token,
-                                                          @PathVariable UUID couponDtoUuid,
-                                                          @RequestParam int quantity) {
+    public ResponseEntity<CouponDto> updateCouponQuantity(Authentication authentication,
+                                                           @PathVariable UUID couponDtoUuid,
+                                                           @RequestParam int quantity) {
 
-        CouponDto updatedCoupon = companyService.updateCouponQuantity(sessionManager.handleCompanyToken(token),
+        CouponDto updatedCoupon = companyService.updateCouponQuantity(uuidOf(authentication),
                 couponDtoUuid,
                 quantity);
 
         return ResponseEntity.ok(updatedCoupon);
     }
 
-    @GetMapping("/company/seeAll/{token}")
-    @Operation(summary = "Get all coupons with company token")
+    @GetMapping("/coupons")
+    @Operation(summary = "List all coupons belonging to the authenticated company")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successful operation"),
             @ApiResponse(responseCode = "404", description = "Company not found")
     })
-    public ResponseEntity<Set<CouponDto>> seeAllCoupon(@PathVariable String token) {
-        Set<CouponDto> allCoupons = companyService.seeAllCoupon(sessionManager.handleCompanyToken(token));
+    public ResponseEntity<Set<CouponDto>> seeAllCoupon(Authentication authentication) {
+        Set<CouponDto> allCoupons = companyService.seeAllCoupon(uuidOf(authentication));
 
         return ResponseEntity.ok(allCoupons);
     }
 
+    private UUID uuidOf(Authentication authentication) {
+        return UUID.fromString(authentication.getName());
+    }
 }
-
