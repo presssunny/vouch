@@ -2,16 +2,20 @@ package com.sunny.Service;
 
 import com.sunny.Data.Entity.Coupon;
 import com.sunny.Data.Entity.Customer;
+import com.sunny.Data.Entity.Purchase;
 import com.sunny.Data.Repository.CouponRepository;
 import com.sunny.Data.Repository.CustomerRepository;
+import com.sunny.Data.Repository.PurchaseRepository;
 import com.sunny.Mapper.ProjectMapper;
 import com.sunny.Service.Ex.CustomerException.*;
 import com.sunny.WebAPI.Dto.CouponDto;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,6 +27,7 @@ public class
 CustomerProjectServiceImpl implements CustomerProjectService {
     private final CustomerRepository customerRepository;
     private final CouponRepository couponRepository;
+    private final PurchaseRepository purchaseRepository;
     private final ProjectMapper mapper;
 
     @Override
@@ -95,6 +100,7 @@ CustomerProjectServiceImpl implements CustomerProjectService {
     }
 
     @Override
+    @Transactional
     public Optional<CouponDto> purchaseCoupon(UUID customerUuid, UUID couponUuid) {
         Optional<Customer> customerOptional = customerRepository.findByUuid(customerUuid);
         Optional<Coupon> couponOptional = couponRepository.findByUuid(couponUuid);
@@ -131,6 +137,20 @@ CustomerProjectServiceImpl implements CustomerProjectService {
 
         customerRepository.save(customer);
         couponRepository.save(coupon);
+
+        // Permanent record, independent of the coupon's own lifecycle - see
+        // Purchase's Javadoc for why customer_coupon alone isn't enough.
+        Purchase purchase = Purchase.builder()
+                .uuid(UUID.randomUUID())
+                .customer(customer)
+                .company(coupon.getCompany())
+                .couponUuid(coupon.getUuid())
+                .couponTitle(coupon.getTitle())
+                .couponCategory(coupon.getCategory())
+                .pricePaid(coupon.getPrice())
+                .purchasedAt(LocalDateTime.now())
+                .build();
+        purchaseRepository.save(purchase);
 
         return Optional.of(mapper.mapToDto(coupon));
 
