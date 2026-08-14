@@ -3,6 +3,7 @@ package com.sunny.Service;
 import com.sunny.Config.LegacyPasswordMigrationRunner;
 import com.sunny.Data.Entity.Company;
 import com.sunny.Data.Entity.Customer;
+import com.sunny.Data.Repository.AdminRepository;
 import com.sunny.Data.Repository.CompanyRepository;
 import com.sunny.Data.Repository.CustomerRepository;
 import com.sunny.LogIn.AuthenticatedPrincipal;
@@ -32,6 +33,8 @@ class PasswordSecurityTest {
     @Autowired
     private CustomerRepository customerRepository;
     @Autowired
+    private AdminRepository adminRepository;
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Test
@@ -48,7 +51,7 @@ class PasswordSecurityTest {
         customerRepository.save(customer);
 
         LoginServiceImpl loginService = new LoginServiceImpl(
-                customerRepository, companyRepository, passwordEncoder);
+                customerRepository, companyRepository, adminRepository, passwordEncoder);
 
         AuthenticatedPrincipal principal = loginService.authenticate(customer.getEmail(), rawPassword, 0);
         assertThat(principal.uuid()).isEqualTo(customer.getUuid());

@@ -1,7 +1,9 @@
 package com.sunny.Service;
 
+import com.sunny.Data.Entity.Admin;
 import com.sunny.Data.Entity.Company;
 import com.sunny.Data.Entity.Customer;
+import com.sunny.Data.Repository.AdminRepository;
 import com.sunny.Data.Repository.CompanyRepository;
 import com.sunny.Data.Repository.CustomerRepository;
 import com.sunny.LogIn.AuthenticatedPrincipal;
@@ -15,12 +17,14 @@ import org.springframework.stereotype.Service;
 public class LoginServiceImpl implements LoginService {
     private final CustomerRepository customerRepository;
     private final CompanyRepository companyRepository;
+    private final AdminRepository adminRepository;
     private final PasswordEncoder passwordEncoder;
 
     public LoginServiceImpl(CustomerRepository customerRepository, CompanyRepository companyRepository,
-                             PasswordEncoder passwordEncoder) {
+                             AdminRepository adminRepository, PasswordEncoder passwordEncoder) {
         this.customerRepository = customerRepository;
         this.companyRepository = companyRepository;
+        this.adminRepository = adminRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -40,8 +44,12 @@ public class LoginServiceImpl implements LoginService {
                 verifyPassword(password, company.getPassword());
                 yield new AuthenticatedPrincipal(company.getUuid(), Role.COMPANY);
             }
-            // No admin login path yet - see the Admin entity/role commit.
-            case ADMIN -> throw new InvalidLoginException("Invalid login credentials");
+            case ADMIN -> {
+                Admin admin = adminRepository.findByEmail(email)
+                        .orElseThrow(() -> new InvalidLoginException("Invalid login credentials"));
+                verifyPassword(password, admin.getPassword());
+                yield new AuthenticatedPrincipal(admin.getUuid(), Role.ADMIN);
+            }
         };
     }
 
