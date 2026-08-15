@@ -1,5 +1,13 @@
-# CouponProjectBackend
-Coupon System backend built with Java, Spring Boot, and PostgreSQL. It provides a RESTful API for managing coupons, users (customers and companies), and JWT-based authentication. Includes role-based access (admin, customer, company) and supports CRUD operations for coupons.
+# Vouch
+
+A full-stack coupon marketplace. This is the backend half — a Spring Boot +
+MySQL REST API (JWT auth, role-based access for admin/company/customer,
+coupon CRUD, purchase history). The React + TypeScript frontend lives in
+[`frontend/`](./frontend) — see its own README for that half's setup.
+
+> Renamed from `CouponProjectBackend`: the repo now holds both halves of the
+> app, not just the API, so the old name stopped fitting. GitHub redirects
+> the old URL automatically.
 
 ## Configuration
 
