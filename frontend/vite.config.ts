@@ -15,6 +15,13 @@ export default defineConfig({
       '@': path.resolve(dirname, './src'),
     },
   },
+  server: {
+    // Fixed, not "whatever's free" - CORS_ALLOWED_ORIGINS on the backend is
+    // an explicit allow-list keyed to this exact port. A silent bump to
+    // 5174 on conflict would fail CORS with a confusing browser-only error.
+    port: 5173,
+    strictPort: true,
+  },
   test: {
     environment: 'jsdom',
     globals: true,

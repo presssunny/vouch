@@ -8,6 +8,28 @@
       content="Vouch — browse, purchase, and manage coupon deals."
     />
     <title>Vouch</title>
+
+    <!-- Blocking, tiny, inline: pick the theme class before first paint so
+         there's no light-flash for users who chose dark (or whose OS did).
+         Everything else in the app can assume `.dark` on <html> is already
+         correct by the time React mounts. -->
+    <script>
+      ;(function () {
+        var stored = localStorage.getItem('vouch-theme')
+        var dark =
+          stored === 'dark' ||
+          (stored !== 'light' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

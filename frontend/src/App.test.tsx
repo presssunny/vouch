@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders the scaffold placeholder', () => {
+  it('renders the design system preview', () => {
     render(<App />)
-    expect(screen.getByText(/coupon marketplace/i)).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: /design system preview/i }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Primary' })).toBeInTheDocument()
   })
 })
