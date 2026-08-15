@@ -1,8 +1,11 @@
 package com.sunny.WebAPI.Controller;
 
 import com.sunny.Data.Repository.CompanyRepository;
+import com.sunny.Data.Repository.CouponRepository;
 import com.sunny.Data.Repository.CustomerRepository;
+import com.sunny.Data.Repository.PurchaseRepository;
 import com.sunny.Mapper.ProjectMapper;
+import com.sunny.WebAPI.Dto.AdminStatsDto;
 import com.sunny.WebAPI.Dto.CompanyDto;
 import com.sunny.WebAPI.Dto.CustomerDto;
 import io.swagger.v3.oas.annotations.Operation;
@@ -21,11 +24,12 @@ import java.util.stream.Collectors;
 /**
  * Deliberately minimal for now: enough to prove the ADMIN role and
  * /api/admin/** authorization actually work end to end (see SecurityConfig
- * and AdminAccessControlTest). System stats, company/customer management
- * actions, and coupon-activity views are tracked separately - they need
- * product decisions (what does "suspend a company" mean without a status
- * field on Company, etc.) beyond what a security-hardening pass should
- * decide on its own.
+ * and AdminAccessControlTest), list every company/customer, and give a
+ * read-only system-wide count via /stats. Company/customer management
+ * actions (suspend, delete, etc.) and coupon-activity views are still
+ * tracked separately - they need product decisions (what does "suspend a
+ * company" mean without a status field on Company, etc.) beyond what a
+ * read-only stats endpoint should decide on its own.
  */
 @Controller
 @ResponseBody
@@ -36,6 +40,8 @@ public class AdminController {
 
     private final CompanyRepository companyRepository;
     private final CustomerRepository customerRepository;
+    private final CouponRepository couponRepository;
+    private final PurchaseRepository purchaseRepository;
     private final ProjectMapper mapper;
 
     @GetMapping("/companies")
@@ -56,5 +62,18 @@ public class AdminController {
                 .map(mapper::mapToDto)
                 .collect(Collectors.toSet());
         return ResponseEntity.ok(customers);
+    }
+
+    @GetMapping("/stats")
+    @Operation(summary = "System-wide totals for the admin dashboard")
+    @ApiResponse(responseCode = "200", description = "Successful operation")
+    public ResponseEntity<AdminStatsDto> getStats() {
+        AdminStatsDto stats = AdminStatsDto.builder()
+                .totalCompanies(companyRepository.count())
+                .totalCustomers(customerRepository.count())
+                .totalCoupons(couponRepository.count())
+                .totalPurchases(purchaseRepository.count())
+                .build();
+        return ResponseEntity.ok(stats);
     }
 }

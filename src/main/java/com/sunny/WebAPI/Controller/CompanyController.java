@@ -1,6 +1,7 @@
 package com.sunny.WebAPI.Controller;
 
 import com.sunny.Service.CompanyProjectService;
+import com.sunny.WebAPI.Dto.CompanyStatsDto;
 import com.sunny.WebAPI.Dto.CouponDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -100,6 +101,13 @@ public class CompanyController {
         Set<CouponDto> allCoupons = companyService.seeAllCoupon(uuidOf(authentication));
 
         return ResponseEntity.ok(allCoupons);
+    }
+
+    @GetMapping("/stats")
+    @Operation(summary = "Aggregate sales figures for the authenticated company's dashboard")
+    @ApiResponse(responseCode = "200", description = "Successful operation")
+    public ResponseEntity<CompanyStatsDto> getStats(Authentication authentication) {
+        return ResponseEntity.ok(companyService.getStats(uuidOf(authentication)));
     }
 
     private UUID uuidOf(Authentication authentication) {

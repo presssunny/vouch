@@ -5,10 +5,12 @@ import com.sunny.Data.Entity.Coupon;
 import com.sunny.Data.Entity.Customer;
 import com.sunny.Data.Repository.CompanyRepository;
 import com.sunny.Data.Repository.CouponRepository;
+import com.sunny.Data.Repository.PurchaseRepository;
 import com.sunny.Mapper.ProjectMapper;
 import com.sunny.Service.Ex.CompanyException.*;
 import com.sunny.Service.Ex.RegistrationException.EmailAlreadyInUseException;
 import com.sunny.WebAPI.Dto.CompanyDto;
+import com.sunny.WebAPI.Dto.CompanyStatsDto;
 import com.sunny.WebAPI.Dto.CouponDto;
 import com.sunny.WebAPI.Dto.RegisterCompanyRequest;
 import jakarta.transaction.Transactional;
@@ -26,6 +28,7 @@ import java.util.stream.Collectors;
 public class CompanyProjectServiceImpl implements CompanyProjectService {
     private final CompanyRepository companyRepository;
     private final CouponRepository couponRepository;
+    private final PurchaseRepository purchaseRepository;
     private final ProjectMapper mapper;
     private final PasswordEncoder passwordEncoder;
 
@@ -118,5 +121,26 @@ public class CompanyProjectServiceImpl implements CompanyProjectService {
         companyRepository.save(company);
 
         return mapper.mapToDto(company);
+    }
+
+    @Override
+    public CompanyStatsDto getStats(UUID uuid) {
+        // No existence check against CompanyRepository here, unlike the
+        // other methods: a company that's been authenticated (this method
+        // only runs behind ROLE_COMPANY + its own JWT subject) but happens
+        // to have zero coupons/purchases isn't an error state, it's just
+        // all-zero stats - and every query below already coalesces to 0/0.00
+        // for that case, so there's nothing to distinguish or throw on.
+        long totalCoupons = couponRepository.countByCompany_Uuid(uuid);
+        long remainingInventory = couponRepository.sumRemainingAmountByCompany(uuid);
+        long unitsSold = purchaseRepository.countByCompany_Uuid(uuid);
+        var revenue = purchaseRepository.sumRevenueByCompany(uuid);
+
+        return CompanyStatsDto.builder()
+                .totalCoupons(totalCoupons)
+                .remainingInventory(remainingInventory)
+                .unitsSold(unitsSold)
+                .revenue(revenue)
+                .build();
     }
 }

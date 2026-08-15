@@ -1,6 +1,7 @@
 package com.sunny.Service;
 
 import com.sunny.WebAPI.Dto.CompanyDto;
+import com.sunny.WebAPI.Dto.CompanyStatsDto;
 import com.sunny.WebAPI.Dto.CouponDto;
 import com.sunny.WebAPI.Dto.RegisterCompanyRequest;
 import java.util.Set;
@@ -16,5 +17,7 @@ public interface CompanyProjectService {
     Set<CouponDto> seeAllCoupon(UUID uuid);
 
     CompanyDto register(RegisterCompanyRequest request);
+
+    CompanyStatsDto getStats(UUID uuid);
 
 }
