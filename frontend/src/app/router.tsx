@@ -7,6 +7,7 @@ import { RegisterCustomerPage } from '@/features/auth/RegisterCustomerPage'
 import { RequireRole } from '@/features/auth/RequireRole'
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { CouponDetailsPage } from '@/features/marketplace/CouponDetailsPage'
+import { CustomerDashboardPage } from '@/features/customer/CustomerDashboardPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -30,7 +31,7 @@ export const router = createBrowserRouter([
         path: '/customer',
         element: (
           <RequireRole role="CUSTOMER">
-            <ComingSoonPage title="Customer dashboard" />
+            <CustomerDashboardPage />
           </RequireRole>
         ),
       },
