@@ -1,35 +1,11 @@
 import { forwardRef } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { motion } from 'motion/react'
-import { cva, type VariantProps } from 'class-variance-authority'
+import { Link, type LinkProps } from 'react-router-dom'
+import type { VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
-
-const buttonStyles = cva(
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium ' +
-    'transition-colors disabled:pointer-events-none disabled:opacity-50 ' +
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-  {
-    variants: {
-      variant: {
-        primary: 'bg-accent text-accent-ink hover:bg-accent-hover shadow-token-sm',
-        secondary: 'bg-surface-alt text-text hover:bg-border border border-border',
-        outline: 'border border-border-strong text-text hover:bg-surface-alt',
-        ghost: 'text-text-muted hover:bg-surface-alt hover:text-text',
-        danger: 'bg-danger text-white hover:opacity-90',
-      },
-      size: {
-        sm: 'h-8 px-3 text-sm',
-        md: 'h-10 px-4 text-sm',
-        lg: 'h-12 px-6 text-base',
-      },
-    },
-    defaultVariants: {
-      variant: 'primary',
-      size: 'md',
-    },
-  },
-)
+import { buttonStyles } from './buttonStyles'
 
 // Motion's event handlers (onDrag, onAnimationStart, ...) have different
 // signatures than the native DOM ones of the same name, so a plain
@@ -84,3 +60,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   },
 )
 Button.displayName = 'Button'
+
+export interface LinkButtonProps extends LinkProps, VariantProps<typeof buttonStyles> {
+  children: ReactNode
+  className?: string
+}
+
+/**
+ * Button has no asChild/Slot polymorphism (kept deliberately simple - see
+ * its own comment on why {...props} can't just take arbitrary element
+ * props). A CTA that navigates instead of handling onClick is common
+ * enough (landing hero, EmptyState actions, nav links) to earn its own
+ * small component rather than reaching for Radix Slot for one case.
+ */
+export function LinkButton({
+  className,
+  variant,
+  size,
+  children,
+  ...props
+}: LinkButtonProps) {
+  return (
+    <Link className={cn(buttonStyles({ variant, size }), className)} {...props}>
+      {children}
+    </Link>
+  )
+}
