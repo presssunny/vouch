@@ -5,6 +5,8 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterCompanyPage } from '@/features/auth/RegisterCompanyPage'
 import { RegisterCustomerPage } from '@/features/auth/RegisterCustomerPage'
 import { RequireRole } from '@/features/auth/RequireRole'
+import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
+import { CouponDetailsPage } from '@/features/marketplace/CouponDetailsPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -18,11 +20,11 @@ export const router = createBrowserRouter([
       { path: '/register/company', element: <RegisterCompanyPage /> },
       { path: '/register/customer', element: <RegisterCustomerPage /> },
 
-      // Public marketplace - built in the next commit. Purchase actions
-      // inside it still require a CUSTOMER token; the browse/detail
-      // screens themselves do not.
-      { path: '/marketplace', element: <ComingSoonPage title="Marketplace" /> },
-      { path: '/coupons/:uuid', element: <ComingSoonPage title="Coupon details" /> },
+      // Public marketplace - browse/detail screens need no auth; the
+      // purchase button inside CouponDetailsPage is what gates on a
+      // CUSTOMER token, not the route itself.
+      { path: '/marketplace', element: <MarketplacePage /> },
+      { path: '/coupons/:uuid', element: <CouponDetailsPage /> },
 
       {
         path: '/customer',
