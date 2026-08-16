@@ -9,7 +9,7 @@ import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { CouponDetailsPage } from '@/features/marketplace/CouponDetailsPage'
 import { CustomerDashboardPage } from '@/features/customer/CustomerDashboardPage'
 import { CompanyDashboardPage } from '@/features/company/CompanyDashboardPage'
-import { ComingSoonPage } from '@/pages/ComingSoonPage'
+import { AdminDashboardPage } from '@/features/admin/AdminDashboardPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 
@@ -48,7 +48,7 @@ export const router = createBrowserRouter([
         path: '/admin',
         element: (
           <RequireRole role="ADMIN">
-            <ComingSoonPage title="Admin dashboard" />
+            <AdminDashboardPage />
           </RequireRole>
         ),
       },
