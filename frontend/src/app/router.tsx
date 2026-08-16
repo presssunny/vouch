@@ -8,6 +8,7 @@ import { RequireRole } from '@/features/auth/RequireRole'
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage'
 import { CouponDetailsPage } from '@/features/marketplace/CouponDetailsPage'
 import { CustomerDashboardPage } from '@/features/customer/CustomerDashboardPage'
+import { CompanyDashboardPage } from '@/features/company/CompanyDashboardPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { ForbiddenPage } from '@/pages/ForbiddenPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -39,7 +40,7 @@ export const router = createBrowserRouter([
         path: '/company',
         element: (
           <RequireRole role="COMPANY">
-            <ComingSoonPage title="Company dashboard" />
+            <CompanyDashboardPage />
           </RequireRole>
         ),
       },

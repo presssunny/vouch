@@ -13,3 +13,26 @@ export function formatPrice(price: number): string {
 export function formatDate(dateOnly: string): string {
   return format(parseISO(dateOnly), 'MMM d, yyyy')
 }
+
+/** Dashboard stat-tile values auto-compact (1,284 / 12.9K / 4.2M) rather
+ *  than always spelling out the full figure - a company/admin aggregate
+ *  can plausibly get large, and a compact form is what stays readable at
+ *  stat-tile display size. */
+export function formatCompactNumber(value: number): string {
+  return new Intl.NumberFormat(undefined, {
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value)
+}
+
+/** Same compacting as formatCompactNumber, styled as USD - for the
+ *  revenue stat tile specifically. formatPrice (full-precision, always 2
+ *  decimals) is what a single coupon's exact price still uses. */
+export function formatCompactCurrency(value: number): string {
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: 'USD',
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  }).format(value)
+}
