@@ -8,11 +8,11 @@
         <version>3.1.1</version>
         <relativePath/>
     </parent>
-    <groupId>com.sunny</groupId>
-    <artifactId>CouponProjectSunnySpringBoot3</artifactId>
+    <groupId>com.vouch</groupId>
+    <artifactId>vouch-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>CouponProjectSunnySpringBoot3</name>
-    <description>CouponProjectSunnySpringBoot3</description>
+    <name>vouch-backend</name>
+    <description>Vouch coupon marketplace API</description>
     <properties>
         <java.version>17</java.version>
         <!-- Not managed by spring-boot-starter-parent 3.1.1's BOM - pinned
