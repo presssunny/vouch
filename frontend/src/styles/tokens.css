@@ -21,10 +21,21 @@
 
   --text: #171310;
   --text-muted: #6b6459;
-  --text-faint: #9c948a;
+  /* #9c948a measured 2.99:1 on white / 2.84:1 on --bg via axe-core - both
+   * well under WCAG AA's 4.5:1 for normal text (this token backs real
+   * text: CouponCard's "Ends {date}", CouponDetailsPage's "Valid {date}").
+   * Darkened to comfortably clear 4.5:1 against the darker of the two
+   * surfaces it appears on. */
+  --text-faint: #777069;
 
-  --accent: #e0611f;
-  --accent-hover: #c94f14;
+  /* #e0611f measured 3.35:1 as button text-on-fill (accent-ink on
+   * --accent), 3.03:1 as badge text-on-soft (--accent on --accent-soft),
+   * and 3.56:1 as plain link text on white - all under WCAG AA's 4.5:1 for
+   * normal text, confirmed with axe-core against the live rendered app.
+   * Darkened so all three real consumers clear 4.5:1 with margin; dark
+   * mode's --accent already passes (7.34:1/5.91:1) and is untouched. */
+  --accent: #af4c18;
+  --accent-hover: #954114;
   --accent-ink: #fff7f0;
   --accent-soft: #fde9dd;
   --accent-soft-border: #f4c9a8;
@@ -53,7 +64,11 @@
 
   --text: #f5f1ea;
   --text-muted: #a89f93;
-  --text-faint: #746b60;
+  /* Same axe-core finding as light mode's --text-faint: #746b60 measured
+   * 3.78:1 on --bg / 3.57:1 on --surface, under the 4.5:1 normal-text
+   * minimum. Lightened (dark mode moves toward white, not black) for
+   * margin against both. */
+  --text-faint: #908980;
 
   --accent: #ff7a3d;
   --accent-hover: #ff9256;
