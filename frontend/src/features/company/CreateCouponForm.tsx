@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { createCoupon } from '@/api/companyCoupons'
 import { queryKeys } from '@/api/queryKeys'
 import { getFieldErrors, toDisplayMessage } from '@/api/problemDetail'
@@ -50,9 +51,13 @@ export function CreateCouponForm({ onDone }: CreateCouponFormProps) {
 
   const mutation = useMutation({
     mutationFn: (request: CreateCouponRequest) => createCoupon(request),
-    onSuccess: () => {
+    onSuccess: (created) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.myCoupons() })
       void queryClient.invalidateQueries({ queryKey: queryKeys.companyStats() })
+      // The form closing and the new row appearing in the list already
+      // imply success, but this toast is what a company owner actually
+      // reads at a glance instead of having to notice the diff themselves.
+      toast.success(`"${created.title}" created`)
       onDone()
     },
     onError: (error) => {
