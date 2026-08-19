@@ -92,12 +92,10 @@ describe('useAuthStore', () => {
 
   it('logout clears both the store and localStorage', async () => {
     const useAuthStore = await importFreshStore()
-    useAuthStore
-      .getState()
-      .login({
-        token: fakeToken({ sub: 'x', role: 'ADMIN', iat: 0, exp: FAR_FUTURE_EXP }),
-        role: 'ADMIN',
-      })
+    useAuthStore.getState().login({
+      token: fakeToken({ sub: 'x', role: 'ADMIN', iat: 0, exp: FAR_FUTURE_EXP }),
+      role: 'ADMIN',
+    })
 
     useAuthStore.getState().logout()
 
