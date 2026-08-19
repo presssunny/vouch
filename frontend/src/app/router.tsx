@@ -16,9 +16,16 @@ import { RequireRole } from '@/features/auth/RequireRole'
 //
 // RequireRole itself stays a static import too (it's a few lines) and
 // wraps the lazily-loaded page component from inside the `lazy`
-// callback, rather than the route element in router config - the two
-// role-gated cases (redirect to /login, redirect to /403) still run
-// before the dashboard's own code ever downloads.
+// callback, rather than the route element in router config. That does
+// NOT skip the download for a visitor who'll just get redirected -
+// React Router resolves a route's `lazy()` before rendering anything
+// for it, so e.g. an unauthenticated hit on /customer still fetches
+// CustomerDashboardPage's chunk, and only then does RequireRole (now
+// rendered) redirect to /login. Confirmed by watching the network panel
+// on exactly that request, not assumed. Wrapping RequireRole here still
+// matters - it's what keeps the redirect logic co-located with each
+// route instead of duplicated across three `lazy` callbacks - it's just
+// not a download-avoidance optimization.
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
