@@ -1,5 +1,5 @@
-/// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
+import { configDefaults } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
@@ -27,5 +27,11 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: true,
+    // Vitest's default include glob (**/*.{test,spec}.*) otherwise also
+    // picks up e2e/*.spec.ts - those are Playwright tests (import test
+    // from '@playwright/test', run against a real browser), not Vitest
+    // ones, and the two test runners' globals collide when both try to
+    // claim the same file.
+    exclude: [...configDefaults.exclude, 'e2e/**'],
   },
 })

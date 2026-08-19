@@ -13,6 +13,11 @@ dist-ssr
 coverage
 *.local
 
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
+
 # Environment variables - never commit real values, only .env.example
 .env
 .env.*
