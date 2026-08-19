@@ -1,38 +1,9 @@
-HELP.md
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+# This file covers only the repo root itself. backend/ and frontend/ each
+# own their language-specific ignores (target/, node_modules, .env, etc.) -
+# see backend/.gitignore and frontend/.gitignore.
 
-### Environment / secrets ###
-.env
-.env.*
-!.env.example
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
+### IDE / OS (when the whole repo is opened as one workspace) ###
 .idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
 .vscode/
+*.iml
+.DS_Store
