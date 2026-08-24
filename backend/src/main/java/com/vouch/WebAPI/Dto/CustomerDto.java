@@ -28,7 +28,7 @@ public class CustomerDto {
     private String lastName;
 
     @Schema(description = "email of the customer",
-            example = "presssunny@gmail.com")
+            example = "sunny@example.com")
     private String email;
 
 }
