@@ -28,9 +28,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-// TODO: 03/08/2023 checkout the above
-public class
-CustomerProjectServiceImpl implements CustomerProjectService {
+public class CustomerProjectServiceImpl implements CustomerProjectService {
     private final CustomerRepository customerRepository;
     private final CouponRepository couponRepository;
     private final PurchaseRepository purchaseRepository;
