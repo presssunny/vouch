@@ -1,0 +1,33 @@
+-- 001_add_unique_email_constraints.sql
+--
+-- Adds the unique index backing Customer.email and Company.email's
+-- @Column(unique = true) (see the entity classes) to an already-existing
+-- database.
+--
+-- Why this file exists at all: this project has no migration tool
+-- (Flyway/Liquibase) - schema has always been Hibernate-generated via
+-- spring.jpa.hibernate.ddl-auto=update. That setting only ever adds new
+-- tables/columns to an existing schema; it does NOT retroactively add
+-- constraints to columns that already exist (confirmed by testing against
+-- a real MariaDB 10.11 instance: after annotating both entities with
+-- unique = true and restarting, `SHOW INDEX FROM customer/company WHERE
+-- Column_name = 'email'` still came back empty). Without this statement
+-- run by hand, the application-level "does this email already exist"
+-- check in CustomerProjectServiceImpl.register() /
+-- CompanyProjectServiceImpl.register() remains a fast-path with a real
+-- TOCTOU race under concurrent registrations for the same email (see the
+-- try/catch around customerRepository.save()+flush() in
+-- CustomerProjectServiceImpl for the DB-level guarantee this closes).
+--
+-- Idempotent by design (CREATE ... IF NOT EXISTS): safe to run against a
+-- fresh database that's never had this constraint, and equally safe to
+-- run against a database where it was already added by hand during
+-- testing/verification - it just no-ops in the latter case instead of
+-- erroring on a duplicate index name.
+--
+-- Not applied automatically by anything in this project. Run manually,
+-- once, against each environment's database:
+--   mysql -u <user> -p <database> < db/migration/001_add_unique_email_constraints.sql
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_customer_email ON customer (email);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_company_email ON company (email);

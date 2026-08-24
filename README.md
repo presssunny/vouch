@@ -18,3 +18,9 @@ Database credentials are read from environment variables — see
 [`backend/.env.example`](./backend/.env.example) for the full list.
 `DB_PASSWORD` is required; the app fails to start without it. Nothing secret
 is committed to this repository or its history going forward.
+
+Schema is otherwise Hibernate-managed (`ddl-auto=update`), which only ever
+adds new tables/columns — it won't retroactively add a constraint to a
+column that already exists. Any change that needs one ships as a plain,
+manually-run script under [`backend/db/migration/`](./backend/db/migration);
+see that directory for what's pending.
