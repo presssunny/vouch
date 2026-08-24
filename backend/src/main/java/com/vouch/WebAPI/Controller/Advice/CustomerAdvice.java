@@ -41,4 +41,19 @@ public class CustomerAdvice {
     public ProblemDetail handleTheCustomerHasAlreadyPurchasedThisCouponBeforeException(TheCustomerHasAlreadyPurchasedThisCouponBeforeException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
+
+    // Without this, an optimistic-lock conflict on a raced purchase had no
+    // handler anywhere in the app, fell through to Spring Boot's default
+    // error handling, and its internal forward to /error re-entered the
+    // whole security filter chain as an anonymous request - which /error
+    // isn't on the public-path allow-list for, so the *losing* customer's
+    // perfectly valid request came back as a 401 instead of a 409. That
+    // false 401 is exactly what the frontend's global unauthorized-listener
+    // treats as "your session expired," logging out a customer who did
+    // nothing wrong except lose a fair race for the last unit.
+    @ExceptionHandler(CouponPurchaseConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ProblemDetail handleCouponPurchaseConflictException(CouponPurchaseConflictException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }

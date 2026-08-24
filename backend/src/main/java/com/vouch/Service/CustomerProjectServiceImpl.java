@@ -16,6 +16,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -139,8 +140,26 @@ CustomerProjectServiceImpl implements CustomerProjectService {
         couponCustomers.add(customer);
         customer.getPurchasedCoupons().add(coupon);
 
-        customerRepository.save(customer);
-        couponRepository.save(coupon);
+        // Coupon.@Version means two purchases racing for the last unit(s)
+        // can both reach this point having read the same pre-decrement
+        // amount - flush() forces the pending UPDATE (and therefore its
+        // optimistic-lock check) to run here, synchronously, inside this
+        // try. Without the explicit flush, Hibernate defers that UPDATE to
+        // transaction-commit time, which happens *after* this method has
+        // already returned to its @Transactional proxy - by then there's
+        // no local catch left to turn the resulting
+        // OptimisticLockingFailureException into a clean 409 instead of
+        // it falling through to Spring Boot's default error handling (see
+        // CouponPurchaseConflictException's Javadoc, and CustomerAdvice,
+        // for what that fallthrough used to produce).
+        try {
+            customerRepository.save(customer);
+            couponRepository.save(coupon);
+            couponRepository.flush();
+        } catch (OptimisticLockingFailureException e) {
+            throw new CouponPurchaseConflictException(
+                    "Sorry, someone else just purchased this coupon. Please try again.");
+        }
 
         // Permanent record, independent of the coupon's own lifecycle - see
         // Purchase's Javadoc for why customer_coupon alone isn't enough.
