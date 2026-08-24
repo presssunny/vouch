@@ -114,4 +114,44 @@ class UpdateCouponQuantityTest {
         Coupon reloaded = couponRepository.findByUuid(coupon.getUuid()).orElseThrow();
         assertThat(reloaded.getAmount()).isEqualTo(42);
     }
+
+    @Test
+    void updatingQuantityOnAnotherCompanysCoupon_isNotFound() throws Exception {
+        Company owner = companyRepository.save(Company.builder()
+                .uuid(UUID.randomUUID())
+                .name("Zara")
+                .email("owner-qty+" + UUID.randomUUID() + "@example.com")
+                .password("irrelevant")
+                .build());
+        Company otherCompany = companyRepository.save(Company.builder()
+                .uuid(UUID.randomUUID())
+                .name("H&M")
+                .email("other-qty+" + UUID.randomUUID() + "@example.com")
+                .password("irrelevant")
+                .build());
+        Coupon coupon = couponRepository.save(Coupon.builder()
+                .uuid(UUID.randomUUID())
+                .category("Clothing")
+                .title("50% Off")
+                .startDate(LocalDate.now())
+                .endDate(LocalDate.now().plusMonths(1))
+                .amount(5)
+                .description("x")
+                .price(BigDecimal.valueOf(9.99))
+                .company(owner)
+                .build());
+        String otherCompanyToken = jwtService.generateToken(otherCompany.getUuid(), Role.COMPANY);
+
+        // 404, not 409/403: a coupon that exists but belongs to a different
+        // company reads the same to the caller as one that doesn't exist at
+        // all - see CompanyAdvice.handleCouponNotBelongToCompanyException.
+        mockMvc.perform(put("/api/companies/me/coupons/{uuid}/amount", coupon.getUuid())
+                        .header("Authorization", "Bearer " + otherCompanyToken)
+                        .param("quantity", "3"))
+                .andExpect(status().isNotFound());
+
+        // Untouched - the rejected request must not have mutated it.
+        Coupon reloaded = couponRepository.findByUuid(coupon.getUuid()).orElseThrow();
+        assertThat(reloaded.getAmount()).isEqualTo(5);
+    }
 }

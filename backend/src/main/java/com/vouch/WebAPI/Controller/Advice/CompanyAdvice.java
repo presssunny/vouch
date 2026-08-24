@@ -25,10 +25,18 @@ public class CompanyAdvice {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
     }
 
+    // 404, not 409: this fires when the coupon exists but belongs to a
+    // different company (see CompanyProjectServiceImpl.deleteCoupon /
+    // updateCouponQuantity). Matching CouponNotFoundException's status
+    // rather than using 403 is deliberate multi-tenant info-hiding - a
+    // company probing coupon UUIDs that aren't theirs can't distinguish
+    // "doesn't exist" from "exists, but isn't yours" from the response
+    // alone. No test or frontend code branches on this previously being
+    // 409 (checked before changing it).
     @ExceptionHandler(CouponNotBelongToCompanyException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
     public ProblemDetail handleCouponNotBelongToCompanyException(CouponNotBelongToCompanyException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(CouponNotFoundException.class)
