@@ -15,6 +15,7 @@ import com.vouch.WebAPI.Dto.RegisterCustomerRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -173,7 +174,20 @@ CustomerProjectServiceImpl implements CustomerProjectService {
                 .email(request.email())
                 .password(passwordEncoder.encode(request.password()))
                 .build();
-        customerRepository.save(customer);
+
+        // The check above is a fast path, not the guarantee - it has a
+        // TOCTOU race window under two concurrent registrations for the
+        // same email (both can read "not present" before either commits).
+        // Customer.email's own unique constraint is the real guarantee;
+        // flush() forces the INSERT (and therefore that constraint) to run
+        // here, inside this try, instead of silently at some later point
+        // in the transaction where this catch wouldn't be in scope.
+        try {
+            customerRepository.save(customer);
+            customerRepository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new EmailAlreadyInUseException("A customer with this email is already registered.");
+        }
 
         return mapper.mapToDto(customer);
     }

@@ -30,7 +30,15 @@ public class Customer {
     @Column(nullable = false, name = "last_name")
     private final String lastName;
 
-    @Column(nullable = false)
+    // unique = true is the actual guarantee against two accounts sharing an
+    // email - the application-level "does this email already exist" check
+    // in CustomerProjectServiceImpl.register() is a fast-path/better-error-
+    // message optimization on top of this, not a substitute for it: two
+    // concurrent registrations can both pass that check before either one
+    // commits. This constraint is what stops the second one from ever
+    // landing (see the DataIntegrityViolationException catch at the
+    // insert site).
+    @Column(nullable = false, unique = true)
     private final String email;
 
     // Not final: needs a setter so the BCrypt migration (and, later,
