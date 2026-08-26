@@ -24,18 +24,13 @@ largest chunk is `index-*.js` at 95.6 kB gzipped; everything else is
 well under that — no bundle-size red flags.
 
 **Frontend E2E (Playwright, 34 specs incl. axe-core a11y, hero-contrast,
-keyboard, responsive)**: **cannot run in this sandbox** — every test
-fails in the browser-launch step with
-`chrome-headless-shell: error while loading shared libraries: libnspr4.so:
-cannot open shared object file`. Confirmed `libnspr4` is genuinely absent
-system-wide (`ldconfig -p`, `dpkg -l` both empty). This is a missing OS
-package, unrelated to any code change and unrelated to the merge-conflict
-resolution from the previous session (which an earlier version of this
-doc had incorrectly framed as the blocker). **To unblock**: run
-`sudo npx playwright install-deps chromium` from `frontend/` (needs a
-password this session can't supply), then re-run `npx playwright test`.
-This is the one concretely-open item from the "a11y/bundle-size
-currently unverifiable" P2 finding.
+keyboard, responsive)**: **34/34 passed.** Initially blocked in this
+sandbox on a missing OS package (`libnspr4.so`, needed by headless
+Chromium — confirmed absent via `ldconfig -p`/`dpkg -l`, unrelated to
+any code change or the earlier merge-conflict resolution). Unblocked by
+running `sudo npx playwright install-deps chromium` from `frontend/`;
+re-ran the full suite afterward with zero failures. This closes the
+"a11y/bundle-size currently unverifiable" P2 finding for good.
 
 ## P0 — none outstanding on this branch
 
@@ -72,7 +67,7 @@ against a real local MariaDB 10.11 instance.
 
 | Item | Status |
 |---|---|
-| a11y/bundle-size re-verification | **Partially closed** — bundle size and unit-level checks verified clean this pass; full a11y/contrast/responsive E2E blocked on the `libnspr4` sandbox gap above, not a code issue |
+| a11y/bundle-size re-verification | **Closed** — bundle size, unit-level checks, and the full 34-spec Playwright suite (a11y/contrast/keyboard/responsive) all verified clean |
 | `main`-branch exposure (plaintext credential, public repo) | **Flagged, not acted on** — credential rotation/history-rewrite is explicitly outside this session's autonomous scope |
 | Spring Boot 3.1.1 staleness **[reconstructed]** | **Deliberately deferred** — no confirmed active CVE, real behavior risk against pinned Spring Security 6.1.1/Hibernate 6.2.5/jjwt 0.12.6 for a version bump that isn't urgent. Left alone per "no unnecessary rewrites." |
 
@@ -124,22 +119,24 @@ Explicitly **not** changed, evaluated and skipped as not worth the churn:
   forward") — already reasonably accurate; the real issue is substantive
   (the `main`-branch credential, flagged above), not the wording.
 
-## Known pre-existing gap, noticed in passing
+## Known pre-existing gap — fixed
 
-Root `README.md` tells readers "See [backend's] own README for setup" —
-`backend/README.md` doesn't exist. Not fixed this pass (out of scope for
-the findings being worked through); worth a follow-up.
+Root `README.md` told readers "See [backend's] own README for setup" —
+`backend/README.md` never existed. Fixed (`dde8cc7`): replaced with the
+actual run instructions (Java 17 + Maven, `.env.example`).
 
 ## Test results (this pass)
 
 - Backend: `./mvnw clean verify` → 47/47 passed, BUILD SUCCESS.
 - Frontend: typecheck ✅, lint ✅, format:check ✅, vitest 35/35 ✅,
-  production build ✅. Playwright E2E: blocked on sandbox environment gap
-  (see above), not run to completion.
+  production build ✅, Playwright E2E 34/34 ✅ (after installing the
+  missing `libnspr4` OS dependency — see above).
 
 ## Commits this pass (newest first)
 
 ```
+dde8cc7 docs: fix broken backend README reference in root README
+4768d82 docs: recreate PROJECT_STATUS.md as a committed, living status doc
 a22be0d docs(backend): add manual migration for the email unique constraints
 43ddf0c fix(backend): return 404, not 409, when a coupon isn't the company's
 1e1a3b1 chore(backend): remove stale, contextless TODO comment
