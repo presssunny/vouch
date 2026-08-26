@@ -4,7 +4,9 @@ A full-stack coupon marketplace, split into two halves:
 
 - [`backend/`](./backend) — a Spring Boot + MySQL REST API (JWT auth,
   role-based access for admin/company/customer, coupon CRUD, purchase
-  history). See its own README for setup.
+  history). Java 17 + Maven (`./mvnw spring-boot:run` / `./mvnw test`);
+  see [`backend/.env.example`](./backend/.env.example) for the environment
+  variables it needs and the Configuration section below for the rest.
 - [`frontend/`](./frontend) — a React + TypeScript client. See its own
   README for setup.
 
